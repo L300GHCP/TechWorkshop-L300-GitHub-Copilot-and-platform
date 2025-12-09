@@ -15,9 +15,9 @@ param principalType string = 'ServicePrincipal'
 // AcrPull role definition ID
 var acrPullRoleDefinitionId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
 
-// Reference the ACR resource
+// Reference the ACR resource - extract name from resource ID using last segment
 resource acr 'Microsoft.ContainerRegistry/registries@2023-01-01-preview' existing = {
-  name: split(acrId, '/')[8]
+  name: last(split(acrId, '/'))
 }
 
 resource roleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
