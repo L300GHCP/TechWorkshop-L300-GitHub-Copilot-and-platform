@@ -93,6 +93,9 @@ htmlcov/
 # Docker
 docker-compose.override.yml
 
+# Bicep compiled JSON
+infra/**/*.json
+
 # Logs
 *.log
 logs/

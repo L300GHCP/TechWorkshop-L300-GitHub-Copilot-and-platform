@@ -154,3 +154,9 @@ output aiHubName string = foundry.outputs.hubName
 
 @description('The name of the AI Foundry Project')
 output aiProjectName string = foundry.outputs.projectName
+
+// AZD-specific outputs (uppercase for environment variables)
+output AZURE_RESOURCE_GROUP string = resourceGroup().name
+output AZURE_CONTAINER_REGISTRY_NAME string = acr.outputs.name
+output AZURE_APP_SERVICE_NAME string = appService.outputs.name
+output SERVICE_WEB_ENDPOINT_URL string = 'https://${appService.outputs.defaultHostname}'
