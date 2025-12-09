@@ -1,0 +1,121 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.39.26.7824",
+      "templateHash": "338042656062560255"
+    }
+  },
+  "parameters": {
+    "hubName": {
+      "type": "string",
+      "metadata": {
+        "description": "The name of the AI Foundry hub"
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "The location for the AI Foundry hub"
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {},
+      "metadata": {
+        "description": "Tags to apply to the resource"
+      }
+    },
+    "appInsightsId": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the Application Insights instance"
+      }
+    },
+    "containerRegistryId": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the Container Registry"
+      }
+    },
+    "projectName": {
+      "type": "string",
+      "metadata": {
+        "description": "The name of the AI Foundry project"
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.MachineLearningServices/workspaces",
+      "apiVersion": "2024-04-01",
+      "name": "[parameters('hubName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "Hub",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "friendlyName": "[parameters('hubName')]",
+        "description": "AI Foundry Hub for ZavaStorefront",
+        "applicationInsights": "[parameters('appInsightsId')]",
+        "containerRegistry": "[parameters('containerRegistryId')]",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.MachineLearningServices/workspaces",
+      "apiVersion": "2024-04-01",
+      "name": "[parameters('projectName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "Project",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "friendlyName": "[parameters('projectName')]",
+        "description": "AI Foundry Project for ZavaStorefront with GPT-4 and Phi",
+        "hubResourceId": "[resourceId('Microsoft.MachineLearningServices/workspaces', parameters('hubName'))]",
+        "publicNetworkAccess": "Enabled"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.MachineLearningServices/workspaces', parameters('hubName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "hubId": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the AI Foundry Hub"
+      },
+      "value": "[resourceId('Microsoft.MachineLearningServices/workspaces', parameters('hubName'))]"
+    },
+    "hubName": {
+      "type": "string",
+      "metadata": {
+        "description": "The name of the AI Foundry Hub"
+      },
+      "value": "[parameters('hubName')]"
+    },
+    "projectId": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the AI Foundry Project"
+      },
+      "value": "[resourceId('Microsoft.MachineLearningServices/workspaces', parameters('projectName'))]"
+    },
+    "projectName": {
+      "type": "string",
+      "metadata": {
+        "description": "The name of the AI Foundry Project"
+      },
+      "value": "[parameters('projectName')]"
+    }
+  }
+}

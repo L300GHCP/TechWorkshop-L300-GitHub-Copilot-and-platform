@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: zavastorefront
+metadata:
+  template: zavastorefront@0.0.1-beta
+
+services:
+  web:
+    project: ./src
+    language: dotnet
+    host: appservice
+    docker:
+      path: ./Dockerfile
+      context: ./src
+
+hooks:
+  postprovision:
+    posix:
+      shell: sh
+      run: |
+        # Build and push Docker image to ACR
+        ACR_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME)
+        az acr build --registry $ACR_NAME --image zavastorefront:latest --file ../Dockerfile .
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: |
+        # Build and push Docker image to ACR
+        $ACR_NAME = azd env get-value AZURE_CONTAINER_REGISTRY_NAME
+        az acr build --registry $ACR_NAME --image zavastorefront:latest --file ../Dockerfile .
+      continueOnError: false
+

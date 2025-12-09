@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.39.26.7824",
+      "templateHash": "1861839582483685304"
+    }
+  },
+  "parameters": {
+    "acrId": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the Azure Container Registry"
+      }
+    },
+    "principalId": {
+      "type": "string",
+      "metadata": {
+        "description": "The principal ID of the managed identity"
+      }
+    },
+    "principalType": {
+      "type": "string",
+      "defaultValue": "ServicePrincipal",
+      "allowedValues": [
+        "ServicePrincipal",
+        "User",
+        "Group"
+      ],
+      "metadata": {
+        "description": "The type of principal"
+      }
+    }
+  },
+  "variables": {
+    "acrPullRoleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[format('Microsoft.ContainerRegistry/registries/{0}', split(parameters('acrId'), '/')[8])]",
+      "name": "[guid(resourceId('Microsoft.ContainerRegistry/registries', split(parameters('acrId'), '/')[8]), parameters('principalId'), variables('acrPullRoleDefinitionId'))]",
+      "properties": {
+        "roleDefinitionId": "[variables('acrPullRoleDefinitionId')]",
+        "principalId": "[parameters('principalId')]",
+        "principalType": "[parameters('principalType')]"
+      }
+    }
+  ],
+  "outputs": {
+    "id": {
+      "type": "string",
+      "metadata": {
+        "description": "The resource ID of the role assignment"
+      },
+      "value": "[extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', split(parameters('acrId'), '/')[8]), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.ContainerRegistry/registries', split(parameters('acrId'), '/')[8]), parameters('principalId'), variables('acrPullRoleDefinitionId')))]"
+    },
+    "name": {
+      "type": "string",
+      "metadata": {
+        "description": "The name of the role assignment"
+      },
+      "value": "[guid(resourceId('Microsoft.ContainerRegistry/registries', split(parameters('acrId'), '/')[8]), parameters('principalId'), variables('acrPullRoleDefinitionId'))]"
+    }
+  }
+}
