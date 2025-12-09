@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: zavastorefront
+metadata:
+  template: zavastorefront@0.0.1-beta
+
+services:
+  web:
+    project: ./src
+    language: dotnet
+    host: appservice
+    docker:
+      path: ./Dockerfile
+      context: ./src
+
+hooks:
+  postprovision:
+    posix:
+      shell: sh
+      run: |
+        # Build and push Docker image to ACR
+        echo "Building Docker image in Azure Container Registry..."
+        ACR_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME)
+        az acr build --registry $ACR_NAME --image zavastorefront:latest --file ./Dockerfile ./src
+        
+        # Update App Service to use the new image
+        echo "Updating App Service with new image..."
+        APP_NAME=$(azd env get-value AZURE_APP_SERVICE_NAME)
+        RESOURCE_GROUP=$(azd env get-value AZURE_RESOURCE_GROUP)
+        az webapp config container set \
+          --name $APP_NAME \
+          --resource-group $RESOURCE_GROUP \
+          --docker-custom-image-name ${ACR_NAME}.azurecr.io/zavastorefront:latest
+        
+        echo "Deployment complete!"
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: |
+        # Build and push Docker image to ACR
+        Write-Host "Building Docker image in Azure Container Registry..."
+        $ACR_NAME = azd env get-value AZURE_CONTAINER_REGISTRY_NAME
+        az acr build --registry $ACR_NAME --image zavastorefront:latest --file ./Dockerfile ./src
+        
+        # Update App Service to use the new image
+        Write-Host "Updating App Service with new image..."
+        $APP_NAME = azd env get-value AZURE_APP_SERVICE_NAME
+        $RESOURCE_GROUP = azd env get-value AZURE_RESOURCE_GROUP
+        az webapp config container set `
+          --name $APP_NAME `
+          --resource-group $RESOURCE_GROUP `
+          --docker-custom-image-name "$ACR_NAME.azurecr.io/zavastorefront:latest"
+        
+        Write-Host "Deployment complete!"
+      continueOnError: false
+
+

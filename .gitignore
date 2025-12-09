@@ -91,9 +91,10 @@ htmlcov/
 .ipynb_checkpoints
 
 # Docker
-**/Dockerfile*
-**/.dockerignore
 docker-compose.override.yml
+
+# Bicep compiled JSON
+infra/**/*.json
 
 # Logs
 *.log
